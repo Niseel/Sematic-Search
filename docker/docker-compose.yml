@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: semantic-search-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: semantic_search
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../backend/src/database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: semantic-search-backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/semantic_search
+      LLM_API_ENDPOINT: ${LLM_API_ENDPOINT:-http://llm-api:5000/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      PORT: 3000
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+    command: npm run start:dev
+
+  frontend:
+    image: nginx:alpine
+    container_name: semantic-search-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ../frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+
+  # Optional: Local LLM API service
+  # Uncomment and configure if you have a local LLM service
+  # llm-api:
+  #   image: your-llm-image:latest
+  #   container_name: semantic-search-llm
+  #   ports:
+  #     - "5000:5000"
+  #   environment:
+  #     - MODEL_PATH=/models
+  #   volumes:
+  #     - llm_models:/models
+
+volumes:
+  postgres_data:
+  # llm_models:
+

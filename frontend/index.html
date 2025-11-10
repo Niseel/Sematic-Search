@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic Search - Supermarket Inventory</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛒 Semantic Product Search</h1>
+            <p class="subtitle">Find products by meaning, not just keywords</p>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <div class="search-container">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Try: 'baking supplies', 'Italian dinner ingredients', 'gluten-free snacks'..."
+                        autocomplete="off"
+                    >
+                    <button id="searchButton" class="search-button">Search</button>
+                </div>
+                <div id="searchInfo" class="search-info"></div>
+            </div>
+
+            <div id="loadingIndicator" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Searching...</p>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <div id="resultsContainer" class="results-container">
+                <!-- Results will be inserted here -->
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Semantic Search with Vector Embeddings</p>
+        </footer>
+    </div>
+
+    <script src="js/graphql-client.js"></script>
+    <script src="js/search-ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
